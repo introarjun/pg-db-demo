@@ -44,6 +44,24 @@ export class UserService {
     }
   }
 
+  async search(filters: { name?: string, isActive?: boolean }): Promise<User[]> {
+    try {
+      const query = this.userRepository.createQueryBuilder('user');
+
+      if (filters.name) {
+        query.andWhere('user.firstName ILIKE :name OR user.lastName ILIKE :name', { name: `%${filters.name}%` });
+      }
+
+      if (filters.isActive !== undefined) {
+        query.andWhere('user.isActive = :isActive', { isActive: filters.isActive });
+      }
+
+      return await query.getMany();
+    } catch (err) {
+      throw new InternalServerErrorException('Error searching users');
+    }
+  }
+
   async update(id: number, updateUserDto: UpdateUserDto) {
     try {
       const result = await this.userRepository.update(id, updateUserDto);
