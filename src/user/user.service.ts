@@ -44,6 +44,19 @@ export class UserService {
     }
   }
 
+  async findByEmail(email: string) {
+    try {
+      const user = await this.userRepository.findOne({ where: { email } });
+      if (!user) {
+        throw new NotFoundException(`User with email ${email} not found`);
+      }
+      return user;
+    } catch (err) {
+      if (err instanceof NotFoundException) throw err;
+      throw new InternalServerErrorException('Error finding user');
+    }
+  }
+
   async search(filters: { name?: string, isActive?: boolean }): Promise<User[]> {
     try {
       const query = this.userRepository.createQueryBuilder('user');
